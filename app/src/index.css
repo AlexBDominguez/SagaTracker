@@ -18,6 +18,19 @@
   --color-game: #7cb8e8;
 }
 
+/* Frosted glass, only for top/bottom bars and menus */
+@utility glass {
+  background-color: rgb(15 17 23 / 0.7);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
