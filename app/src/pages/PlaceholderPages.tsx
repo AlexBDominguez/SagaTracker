@@ -1,22 +1,21 @@
-import { useParams } from 'react-router'
+import { Plus } from 'lucide-react'
+import { Link } from 'react-router'
 import { EmptyState, PageHeader } from '../components/PageHeader'
+import { buttonPrimary } from '../components/ui'
 
-// TEMPORARY: placeholder screens, replaced by the real ones in steps 5–9.
+// TEMPORARY: placeholder screens, replaced by the real ones in steps 8–9.
 
 export function SearchPage() {
   return (
     <>
       <PageHeader title="Buscar" subtitle="Encuentra una saga de libros o videojuegos." />
-      <EmptyState title="La búsqueda llegará pronto">Mientras tanto podrás crear sagas a mano.</EmptyState>
-    </>
-  )
-}
-
-export function LibraryPage() {
-  return (
-    <>
-      <PageHeader title="Biblioteca" subtitle="Todas tus sagas." />
-      <EmptyState title="Aún no tienes sagas">Busca una para empezar.</EmptyState>
+      <EmptyState title="La búsqueda llegará pronto">
+        <p className="mb-4">Mientras tanto, puedes crear sagas a mano.</p>
+        <Link to="/nueva" className={buttonPrimary}>
+          <Plus size={16} />
+          Crear saga manualmente
+        </Link>
+      </EmptyState>
     </>
   )
 }
@@ -26,16 +25,6 @@ export function SettingsPage() {
     <>
       <PageHeader title="Ajustes" />
       <EmptyState title="Nada que ajustar todavía" />
-    </>
-  )
-}
-
-export function SagaDetailPage() {
-  const { id } = useParams()
-  return (
-    <>
-      <PageHeader title="Detalle de saga" subtitle={`id: ${id}`} />
-      <EmptyState title="El detalle de saga llegará en el paso 5" />
     </>
   )
 }

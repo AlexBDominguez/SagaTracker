@@ -1,21 +1,25 @@
 import { Check, Clock, SkipForward } from 'lucide-react'
+import { useState } from 'react'
 import type { CoverVisual, MediaType } from '../domain/types'
+import { useCoverSrc } from '../hooks/useCoverSrc'
 
-type Size = 'sm' | 'md' | 'lg'
+type Size = 'sm' | 'md' | 'lg' | 'fluid'
 
 interface CoverProps {
   title: string
   coverUrl?: string
+  coverBlobId?: string
   mediaType: MediaType
   visual: CoverVisual
   size?: Size
-  onClick?: () => void
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void
 }
 
 const widths: Record<Size, string> = {
   sm: 'w-20 sm:w-24',
   md: 'w-28 sm:w-32',
   lg: 'w-40 sm:w-48',
+  fluid: 'w-full',
 }
 
 // Frame (ring/glow) and artwork (filters) are styled separately:
@@ -43,31 +47,30 @@ function hueFrom(text: string): number {
   return h
 }
 
-export function Cover({ title, coverUrl, mediaType, visual, size = 'md', onClick }: CoverProps) {
+export function Cover({ title, coverUrl, coverBlobId, mediaType, visual, size = 'md', onClick }: CoverProps) {
+  const src = useCoverSrc(coverUrl, coverBlobId)
+  const [failedSrc, setFailedSrc] = useState<string>()
+  const showImage = src && src !== failedSrc
   const aspect = mediaType === 'book' ? 'aspect-[2/3]' : 'aspect-[3/4]'
   const hue = hueFrom(title)
-  const Tag = onClick ? 'button' : 'div'
+  const artwork = `transition-[filter,opacity] duration-300 ${artworkClasses[visual]}`
 
-  return (
-    <Tag
-      type={onClick ? 'button' : undefined}
-      onClick={onClick}
-      title={title}
-      className={`group relative shrink-0 snap-start ${widths[size]} text-left focus-visible:outline-none`}
-    >
+  const content = (
+    <>
       <div
         className={`relative ${aspect} overflow-hidden rounded-lg bg-surface-2 shadow-lg shadow-black/40 transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-black/60 group-focus-visible:ring-2 group-focus-visible:ring-accent ${frameClasses[visual]}`}
       >
-        {coverUrl ? (
+        {showImage ? (
           <img
-            src={coverUrl}
+            src={src}
             alt={title}
             loading="lazy"
-            className={`h-full w-full object-cover transition-[filter,opacity] duration-300 ${artworkClasses[visual]}`}
+            onError={() => setFailedSrc(src)}
+            className={`h-full w-full object-cover ${artwork}`}
           />
         ) : (
           <div
-            className={`flex h-full w-full items-end p-2 transition-[filter,opacity] duration-300 ${artworkClasses[visual]}`}
+            className={`flex h-full w-full items-end p-2 ${artwork}`}
             style={{
               background: `linear-gradient(160deg, hsl(${hue} 45% 32%), hsl(${(hue + 40) % 360} 50% 14%))`,
             }}
@@ -94,11 +97,22 @@ export function Cover({ title, coverUrl, mediaType, visual, size = 'md', onClick
       </div>
 
       {visual === 'next' && (
-        <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-bg shadow-md">
+        <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-bg shadow-md">
           Siguiente
         </span>
       )}
-    </Tag>
+    </>
+  )
+
+  const base = `group relative shrink-0 snap-start ${widths[size]} text-left`
+  return onClick ? (
+    <button type="button" onClick={onClick} title={title} className={`${base} cursor-pointer focus-visible:outline-none`}>
+      {content}
+    </button>
+  ) : (
+    <div title={title} className={base}>
+      {content}
+    </div>
   )
 }
 

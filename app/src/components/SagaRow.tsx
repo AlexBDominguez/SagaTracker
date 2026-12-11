@@ -9,6 +9,7 @@ export interface SagaRowItem {
   id: string
   title: string
   coverUrl?: string
+  coverBlobId?: string
   visual: CoverVisual
 }
 
@@ -37,7 +38,15 @@ export function SagaRow({ to, name, mediaType, items, resolved, total, lastActiv
       {/* pt/pb leave room for the "Siguiente" label and the hover lift inside the scroll container */}
       <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 pt-4 sm:-mx-5 sm:px-5">
         {items.map((item) => (
-          <Cover key={item.id} title={item.title} coverUrl={item.coverUrl} mediaType={mediaType} visual={item.visual} size="sm" />
+          <Cover
+            key={item.id}
+            title={item.title}
+            coverUrl={item.coverUrl}
+            coverBlobId={item.coverBlobId}
+            mediaType={mediaType}
+            visual={item.visual}
+            size="sm"
+          />
         ))}
       </div>
 
