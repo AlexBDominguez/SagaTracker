@@ -18,10 +18,20 @@ const widths: Record<Size, string> = {
   lg: 'w-40 sm:w-48',
 }
 
-const visualClasses: Record<CoverVisual, string> = {
+// Frame (ring/glow) and artwork (filters) are styled separately:
+// a filter on the frame would also grey out the accent ring.
+const frameClasses: Record<CoverVisual, string> = {
   done: '',
   in_progress: 'ring-2 ring-accent/50',
   next: 'ring-2 ring-accent shadow-[0_0_24px_-2px] shadow-accent/60',
+  pending: '',
+  skipped: '',
+}
+
+const artworkClasses: Record<CoverVisual, string> = {
+  done: '',
+  in_progress: '',
+  next: 'grayscale opacity-75', // not read yet, but stands out from the rest of pending
   pending: 'grayscale opacity-35',
   skipped: 'grayscale opacity-50',
 }
@@ -46,13 +56,18 @@ export function Cover({ title, coverUrl, mediaType, visual, size = 'md', onClick
       className={`group relative shrink-0 snap-start ${widths[size]} text-left focus-visible:outline-none`}
     >
       <div
-        className={`relative ${aspect} overflow-hidden rounded-lg bg-surface-2 shadow-lg shadow-black/40 transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-black/60 group-focus-visible:ring-2 group-focus-visible:ring-accent ${visualClasses[visual]}`}
+        className={`relative ${aspect} overflow-hidden rounded-lg bg-surface-2 shadow-lg shadow-black/40 transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-black/60 group-focus-visible:ring-2 group-focus-visible:ring-accent ${frameClasses[visual]}`}
       >
         {coverUrl ? (
-          <img src={coverUrl} alt={title} loading="lazy" className="h-full w-full object-cover" />
+          <img
+            src={coverUrl}
+            alt={title}
+            loading="lazy"
+            className={`h-full w-full object-cover transition-[filter,opacity] duration-300 ${artworkClasses[visual]}`}
+          />
         ) : (
           <div
-            className="flex h-full w-full items-end p-2"
+            className={`flex h-full w-full items-end p-2 transition-[filter,opacity] duration-300 ${artworkClasses[visual]}`}
             style={{
               background: `linear-gradient(160deg, hsl(${hue} 45% 32%), hsl(${(hue + 40) % 360} 50% 14%))`,
             }}
