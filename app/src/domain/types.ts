@@ -28,6 +28,10 @@ export interface SagaItem {
   coverUrl?: string
   coverBlobId?: string
   year?: number
+  // Profile data ("ficha"), filled from the API on import when available, editable by hand
+  creators?: string[] // authors (books) / developers (games)
+  pages?: number
+  description?: string
   status: ItemStatus
   hidden: boolean
   externalId?: string
