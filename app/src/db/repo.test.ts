@@ -31,6 +31,18 @@ describe('createSaga', () => {
   })
 })
 
+describe('createSaga with uploaded covers', () => {
+  it('stores the blob and links it to the item', async () => {
+    const id = await createSaga(dune, [{ title: 'Dune', coverBlob: new Blob(['img']) }, { title: 'Sin portada' }], db)
+    const [withCover, without] = await getSagaItems(id, db)
+
+    expect(withCover.coverBlobId).toBeDefined()
+    expect(await db.covers.get(withCover.coverBlobId!)).toBeDefined()
+    expect(without.coverBlobId).toBeUndefined()
+    expect(withCover).not.toHaveProperty('coverBlob')
+  })
+})
+
 describe('setItemStatus', () => {
   it('updates the item and bumps the saga activity', async () => {
     const id = await createSaga(dune, [{ title: 'Dune' }], db)
@@ -52,15 +64,15 @@ describe('setItemStatus', () => {
 
 describe('deleteSaga', () => {
   it('removes the saga, its items and its uploaded covers, leaving others alone', async () => {
-    await db.covers.add({ id: 'c1', blob: new Blob(['x']) })
-    const id = await createSaga(dune, [{ title: 'Dune', coverBlobId: 'c1' }], db)
+    const id = await createSaga(dune, [{ title: 'Dune', coverBlob: new Blob(['x']) }], db)
+    const [{ coverBlobId }] = await getSagaItems(id, db)
     const otherId = await createSaga({ ...dune, name: 'Otra' }, [{ title: 'Otro' }], db)
 
     await deleteSaga(id, db)
 
     expect(await db.sagas.get(id)).toBeUndefined()
     expect(await getSagaItems(id, db)).toEqual([])
-    expect(await db.covers.get('c1')).toBeUndefined()
+    expect(await db.covers.get(coverBlobId!)).toBeUndefined()
     expect(await getSagaItems(otherId, db)).toHaveLength(1)
   })
 })
