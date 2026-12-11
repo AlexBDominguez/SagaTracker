@@ -1,0 +1,29 @@
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+/* Design tokens. Swap --color-accent to try another accent (violet: #8b5cf6). */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: #0f1117;
+  --color-surface: #171a23;
+  --color-surface-2: #1f2330;
+  --color-border: rgb(255 255 255 / 0.06);
+
+  --color-text: #e8eaf0;
+  --color-muted: #8b90a0;
+
+  --color-accent: #34d399;
+  --color-book: #e9b872;
+  --color-game: #7cb8e8;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+  }
+}
