@@ -30,6 +30,8 @@ Other scripts (inside `app/`):
 | `npm run build`   | Type-check and production build   |
 | `npm run preview` | Serve the production build        |
 | `npm run lint`    | Lint with oxlint                  |
+| `npm test`        | Run unit tests once (Vitest)      |
+| `npm run test:watch` | Run tests in watch mode        |
 
 ## Roadmap
 
