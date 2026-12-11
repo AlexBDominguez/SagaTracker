@@ -1,6 +1,7 @@
 # Instrucciones locales para Claude (no se suben)
 CLAUDE.md
 .claude/
+PROMPT_saga_tracker.md
 
 # Dependencias y builds
 node_modules/
